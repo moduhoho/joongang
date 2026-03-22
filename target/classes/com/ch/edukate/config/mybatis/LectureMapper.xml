@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Lecture">
+
+<resultMap id="lectureMap" type="Lecture">
+    <id property="lecture_id" column="lecture_id"/>
+    <result property="title" column="title"/>
+    <result property="lecture_order" column="lecture_order"/>
+    <result property="video_url" column="video_url"/>
+    <result property="portfolio_summary" column="portfolio_summary"/>
+
+    <association property="course" javaType="Course">
+        <id property="course_id" column="course_id"/>
+        <result property="last_day" column="last_day"/> </association>
+</resultMap>
+
+
+<insert id="insertLecture" parameterType="Lecture">
+    insert into lecture
+    (title, lecture_order, video_url, portfolio_summary, course_id)
+    values
+    (#{title}, #{lecture_order}, #{video_url}, #{portfolio_summary}, #{course.course_id})
+</insert>
+
+<select id="selectLectureByCourse" parameterType="int" resultMap="lectureMap">
+    select l.lecture_id, l.title, l.lecture_order, l.video_url, l.portfolio_summary, l.course_id, c.title as course_title
+    from lecture l
+    join course c on l.course_id = c.course_id
+    where l.course_id = #{value}
+    order by l.lecture_order
+</select>
+
+<select id="countByCourseId" parameterType="int" resultType="int">
+    select count(*)
+    from lecture
+    where course_id = #{course_id}
+</select>
+
+    <delete id="deleteLecture" parameterType="Lecture">
+        delete from lecture
+        where lecture_id = #{lecture_id}
+    </delete>   
+    
+        <delete id="deleteByCourseId" parameterType="int">
+        delete from lecture where course_id = #{course_id}
+    </delete> 
+    
+<select id="findByLectureId" parameterType="int" resultMap="lectureMap">
+    SELECT l.*, c.last_day 
+    FROM lecture l
+    JOIN course c ON l.course_id = c.course_id
+    WHERE l.lecture_id = #{lecture_id}
+</select>
+	
+<update id="updateLectureOrderAfterDelete">
+    update lecture
+    set lecture_order = lecture_order - 1
+    where course_id = #{course.course_id}  and lecture_order > #{lecture_order}
+</update>
+
+	<update id="update" parameterType="Lecture">
+		update lecture
+		set lecture_order=#{lecture_order}, title=#{title}, video_url=#{video_url}, portfolio_summary=#{portfolio_summary}
+		where lecture_id=#{lecture_id}
+	</update>
+</mapper>

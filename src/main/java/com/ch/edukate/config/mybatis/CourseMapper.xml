@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Course">
+
+    <!-- =========================
+         resultMap
+    ========================== -->
+    <resultMap id="courseMap" type="Course">
+
+        <id property="course_id" column="course_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="thumbnail_path" column="thumbnail_path"/>
+        <result property="start_day" column="start_day"/>
+        <result property="last_day" column="last_day"/>
+
+        <!-- Teacher (Member) -->
+        <association property="member" javaType="Member">
+            <id property="member_id" column="member_id"/>
+            <result property="name" column="member_name"/>
+        </association>
+
+        <!-- Category -->
+        <association property="category" javaType="Category">
+            <id property="category_id" column="category_id"/>
+            <result property="category_name" column="category_name"/>
+        </association>
+
+    </resultMap>
+    
+    <insert id="insertCourse" parameterType="Course">
+        insert into course
+        (title, description, thumbnail_path,
+         start_day, last_day, category_id, member_id)
+        values
+        (#{title}, #{description}, #{thumbnail_path},
+         #{start_day}, #{last_day}, #{category.category_id},
+         #{member.member_id})
+    </insert>
+
+    <select id="selectByTeacher" parameterType="int" resultMap="courseMap">
+        SELECT c.*, 
+               m.member_id,
+               m.name AS member_name,
+               ct.category_name
+        FROM course c
+        JOIN member m ON c.member_id = m.member_id
+        JOIN category ct ON c.category_id = ct.category_id
+        WHERE m.member_id = #{member_id}
+    </select>
+
+
+    <select id="selectByCategory" parameterType="int" resultMap="courseMap">
+        SELECT c.*, 
+               m.member_id,
+               m.name AS member_name,
+               ct.category_name
+        FROM course c
+        JOIN member m ON c.member_id = m.member_id
+        JOIN category ct ON c.category_id = ct.category_id
+        WHERE c.category_id = #{category_id}
+    </select>
+
+    <select id="selectAllCourse" resultMap="courseMap">
+        SELECT c.*, 
+               m.member_id,
+               m.name AS member_name,
+               ct.category_name
+        FROM course c
+        JOIN member m ON c.member_id = m.member_id
+        JOIN category ct ON c.category_id = ct.category_id
+        ORDER BY course_id DESC;
+    </select>
+
+    <select id="findByCourseId" parameterType="int" resultMap="courseMap">
+        SELECT c.*, 
+               m.member_id,
+               m.name AS member_name,
+               ct.category_name
+        FROM course c
+        JOIN member m ON c.member_id = m.member_id
+        JOIN category ct ON c.category_id = ct.category_id
+        WHERE c.course_id = #{course_id}
+    </select>
+
+<select id="search" resultMap="courseMap">
+    SELECT 
+        c.*,
+        ct.category_id,
+        ct.category_name
+    FROM course c
+    JOIN category ct 
+        ON c.category_id = ct.category_id
+    <if test="keyword != null and keyword != ''">
+        WHERE c.title LIKE CONCAT('%', #{keyword}, '%')
+    </if>
+    ORDER BY c.title DESC
+</select>
+	
+    <update id="updateCourse" parameterType="Course">
+        update course
+        set title=#{title},
+            description=#{description},
+            thumbnail_path=#{thumbnail_path},
+            start_day=#{start_day},
+            last_day=#{last_day},
+            category_id=#{category.category_id}
+        where course_id=#{course_id}
+    </update>
+
+    <delete id="deleteCourse" parameterType="Course">
+        delete from course
+        where course_id = #{course_id}
+    </delete>
+
+</mapper>

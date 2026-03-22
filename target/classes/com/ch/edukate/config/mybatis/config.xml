@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+	<typeAliases>
+		<typeAlias type="com.ch.edukate.dto.Member" 			alias="Member"/>
+		<typeAlias type="com.ch.edukate.dto.Course" 			alias="Course"/>
+		<typeAlias type="com.ch.edukate.dto.Lecture" 			alias="Lecture"/>
+		<typeAlias type="com.ch.edukate.dto.Enrollment" 			alias="Enrollment"/>
+		<typeAlias type="com.ch.edukate.dto.Attendance" 			alias="Attendance"/>
+		<typeAlias type="com.ch.edukate.dto.Page" 			alias="Page"/>
+		<typeAlias type="com.ch.edukate.dto.Category" alias="Category"/>
+	</typeAliases>
+  
+  <!-- 자바 코드 대신, 쿼리문을 작성해놓은 파일을 가리켜 매퍼라 하며, 매퍼의 위치는 아래의 mappers 태그의 자식 태그로 등록해야 함  -->
+  <mappers>
+    <mapper resource="com/ch/edukate/config/mybatis/MemberMapper.xml"/>
+    <mapper resource="com/ch/edukate/config/mybatis/CourseMapper.xml"/>
+    <mapper resource="com/ch/edukate/config/mybatis/LectureMapper.xml"/>
+    <mapper resource="com/ch/edukate/config/mybatis/EnrollmentMapper.xml"/>
+    <mapper resource="com/ch/edukate/config/mybatis/AttendanceMapper.xml"/>
+    <mapper resource="com/ch/edukate/config/mybatis/PageMapper.xml"/>
+    <mapper resource="com/ch/edukate/config/mybatis/CategoryMapper.xml"/>
+  </mappers>
+ 
+</configuration>
+
+
+
+
+

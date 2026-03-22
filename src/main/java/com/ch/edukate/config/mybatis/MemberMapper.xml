@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Member">
+
+	<insert id="insert" parameterType="Member">
+		insert into member(id, pw, name, email, role) 
+		values(#{id}, #{pw}, #{name}, #{email}, #{role})
+	</insert>
+	
+	<delete id="delete" parameterType="Member">
+	    delete from member
+	    where member_id=#{member_id}
+	</delete>
+
+	<select id="findByNameAndEmail" parameterType="Member" resultType="Member">
+	    select member_id, id, name, email
+	    from member
+	    where name = #{name}
+	      and email = #{email}
+	</select>
+
+	<select id="findByIdNameEmail" parameterType="Member" resultType="Member">
+	    select member_id, id, name, email, pw
+	    from member
+	    where id = #{id} and name = #{name} and email = #{email}
+	</select>
+	
+	<select id="findByMemberId" parameterType="Member" resultType="Member">
+		select member_id, id, pw, name, email, role, join_date
+		from member 
+		where member_id=#{member_id} 
+	</select>
+	
+	<select id="selectAll" resultType="Member">
+		select member_id, id, pw, name, email, role, join_date 
+		from member 
+	</select>
+	
+	<update id="update" parameterType="Member">
+		update member 
+		set id=#{id}, pw=#{pw}, name=#{name}, email=#{email}
+		where member_id=#{member_id}
+	</update>
+	
+	<update id="updateexceptpw" parameterType="Member">
+		update member 
+		set name=#{name}, email=#{email}
+		where member_id=#{member_id}
+	</update>
+	
+	<update id="updatePassword" parameterType="Member">
+	    update member
+	    set pw = #{pw}
+	    where member_id = #{member_id}
+	</update>
+	
+	<update id="updateRole" parameterType="Member">
+	    update member
+	    set role = #{role}
+	    where member_id = #{member_id}
+	</update>
+	
+	<select id="loginByIdPw" parameterType="Member" resultType="Member">
+    	select member_id, id, pw, name, email, role, join_date
+    	from member    	
+    	where id = #{id} and pw = #{pw}
+	</select>
+
+	<select id="existsById" parameterType="string" resultType="int">
+	    select count(*)
+	    from member
+	    where id = #{id}
+	</select>
+
+</mapper>

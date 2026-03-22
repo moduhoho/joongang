@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Attendance">
+
+<resultMap id="attendanceMap" type="Attendance">
+    <id property="attendance_id" column="attendance_id"/>
+    <result property="watched_at" column="watched_at"/>
+    <association property="member" javaType="Member">
+        <id property="member_id" column="member_id"/>
+    </association>
+    <association property="lecture" resultMap="Lecture.lectureMap"/>
+                
+</resultMap>
+
+<insert id="insertAttendance" parameterType="Attendance">
+    insert into attendance
+    (member_id, lecture_id)
+    values
+    (#{member.member_id},
+     #{lecture.lecture_id})
+</insert>
+
+<update id="updateAttendance" parameterType="Attendance">
+    UPDATE attendance
+    SET watched_at = NOW()
+    WHERE attendance_id = #{attendance_id}
+</update>
+
+<select id="findAttendedLecturesByCourseAndMember" resultType="Lecture">
+    SELECT l.*
+    FROM attendance a
+    JOIN lecture l ON a.lecture_id = l.lecture_id
+    WHERE l.course_id = #{course_id}
+    AND a.member_id = #{member_id}
+    ORDER BY l.lecture_order ASC
+</select>
+
+<select id="countWatchedByMemberAndCourse" parameterType="Attendance" resultType="int">
+        SELECT count(*)
+        from attendance
+        where member_id = #{member.member_id} 
+    	AND lecture_id = #{lecture.lecture_id} 
+    </select>
+
+    <!-- 특정 회원 출석 기록 조회 -->
+    <select id="selectByMember" parameterType="int" resultType="Attendance">
+        SELECT *
+        FROM attendance
+        WHERE member_id = #{member.member_id}
+    </select>
+
+    <delete id="deleteAttendance" parameterType="map">
+        DELETE FROM attendance
+WHERE lecture_id IN (
+    SELECT lecture_id
+    FROM lecture
+    WHERE course_id = #{course_id}
+)
+AND member_id = #{member_id}
+    </delete>
+
+<delete id="deleteAttendanceByCourseId" parameterType="int">
+DELETE FROM attendance
+WHERE lecture_id IN (
+    SELECT lecture_id
+    FROM lecture
+    WHERE course_id = #{course_id}
+)
+</delete>
+
+<delete id="deleteAttendanceByMemberId" parameterType="int">
+DELETE FROM attendance
+WHERE member_id = #{member_id}
+</delete>
+</mapper>

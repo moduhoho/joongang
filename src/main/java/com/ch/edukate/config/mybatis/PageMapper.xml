@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="Page">
+
+    <!-- 페이지 추가 -->
+    <insert id="insertPage" parameterType="Page">
+        insert into page
+        (page_order, page_content, video_url, jpg_path, lecture_id)
+        values
+        (#{page_order},
+         #{page_content},
+         #{video_url},
+         #{jpg_path},
+         #{lecture.lecture_id})
+    </insert>
+
+
+    <!-- 특정 강의의 페이지 목록 -->
+    <select id="selectByLectureId" parameterType="int" resultType="Page">
+        select page_id,
+               page_order,
+               page_content,
+               video_url,
+               jpg_path,
+               lecture_id
+        from page
+        where lecture_id = #{lecture_id}
+        order by page_order
+    </select>
+
+
+    <!-- 단일 페이지 조회 -->
+    <select id="selectByPageId" parameterType="int" resultType="Page">
+        select page_id,
+               page_order,
+               page_content,
+               video_url,
+               jpg_path,
+               lecture_id
+        from page
+        where page_id = #{page_id}
+    </select>
+
+
+    <!-- 페이지 수정 -->
+    <update id="updatePage" parameterType="Page">
+        update page
+        set page_order = #{page_order},
+            page_content = #{page_content},
+            video_url = #{video_url},
+            jpg_path = #{jpg_path}
+        where page_id = #{page_id}
+    </update>
+
+
+    <!-- 페이지 삭제 -->
+    <delete id="deletePage" parameterType="Page">
+        delete from page
+        where page_id = #{page_id}
+    </delete>
+
+
+
+</mapper>
